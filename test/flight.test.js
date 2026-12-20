@@ -160,6 +160,18 @@ test('hiddenWindow: normal cover refines both edges to within 1 ms', () => {
   assert.ok(Math.abs(tight.exit - 7 / 12) <= 0.001, `exit ${tight.exit}`);
 });
 
+test('hiddenWindow: edges between scan samples are still refined to 1 ms', () => {
+  const flight = { kind: 'line', from: { x: 0, y: 0 }, to: { x: 120, y: 0 }, duration: 1 };
+  // Covered while |x - 60.5| <= 20, that is t in [40.5/120, 80.5/120]: neither edge
+  // lands on a 1/120 s scan sample, so both refinements must run.
+  const window = hiddenWindow(flight, [{ x: 60.5, y: 0, r: 20 }]);
+  assert.ok(window);
+  assert.ok(Math.abs(window.enter - 40.5 / 120) <= 0.001, `enter ${window.enter}`);
+  assert.ok(Math.abs(window.exit - 80.5 / 120) <= 0.001, `exit ${window.exit}`);
+  // The old bug left `enter` on the raw grid one scan step late.
+  assert.notEqual(window.enter, 41 / 120);
+});
+
 test('hiddenWindow: cover from t = 0 keeps enter at 0', () => {
   const flight = { kind: 'line', from: { x: 0, y: 0 }, to: { x: 120, y: 0 }, duration: 1 };
   // Covered while x <= 30, that is t in [0, 1/4].

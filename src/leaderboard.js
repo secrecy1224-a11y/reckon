@@ -62,7 +62,8 @@ export function createLeaderboard({ storage, now, limit = 10 }) {
       return [];
     }
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((e) => e !== null && typeof e === 'object' && typeof e.score === 'number');
+    return parsed.filter((e) => e !== null && typeof e === 'object' &&
+      Number.isFinite(e.score) && typeof e.at === 'string');
   };
 
   const base = () => {

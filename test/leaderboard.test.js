@@ -113,6 +113,25 @@ test('corrupt or foreign JSON counts as an empty board and never throws', () => 
   assert.equal(JSON.parse(storage.getItem(key1)).length, 1);
 });
 
+test('partial entries with a missing timestamp or a bad score count as corrupt', () => {
+  const storage = fakeStorage();
+  const board = createLeaderboard({ storage, now: clock(day1).now });
+  // Hand-edited or half-written storage must not survive the corrupt-data rule.
+  storage.setItem(key1, JSON.stringify([
+    { score: 5 },
+    { score: 7, at: 123 },
+    { score: NaN, at: '2026-12-21T10:00:00.000Z' },
+  ]));
+  assert.deepEqual(board.top(), []);
+  assert.equal(board.wouldRank(10), 1);
+  // A well-formed entry still counts.
+  storage.setItem(key1, JSON.stringify([
+    { score: 5 },
+    { score: 7, at: '2026-12-21T10:00:00.000Z', tag: 'ABC' },
+  ]));
+  assert.deepEqual(board.top().map((e) => e.score), [7]);
+});
+
 test('storage that throws on read still lets the board work', () => {
   const storage = fakeStorage();
   storage.getItem = () => {

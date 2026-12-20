@@ -117,7 +117,9 @@ export function hiddenWindow(flight, puffs, margin = 0) {
       lastCovered = tt;
       if (enter === null) enter = tt;
     } else {
-      lastUncovered = tt;
+      // Only uncovered samples before `enter` matter for refining it; the sample that
+      // ends the window would invert the bisect bracket.
+      if (enter === null) lastUncovered = tt;
       if (enter !== null) {
         exit = tt;
         break;

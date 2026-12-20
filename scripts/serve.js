@@ -5,7 +5,13 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = normalize(fileURLToPath(new URL('..', import.meta.url)));
-const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
+const DEFAULT_PORT = 4173;
+const requested = Number(process.argv[2] ?? process.env.PORT ?? DEFAULT_PORT);
+const validPort = Number.isInteger(requested) && requested > 0 && requested < 65536;
+const port = validPort ? requested : DEFAULT_PORT;
+if (!validPort) {
+  console.warn(`RECKON: invalid port "${process.argv[2] ?? process.env.PORT}", using ${DEFAULT_PORT}`);
+}
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
