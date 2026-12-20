@@ -20,7 +20,9 @@ let cleanup = 0;
 
 function safeStorage() {
   // Reading localStorage can itself throw when storage is blocked.
-  try { return window.localStorage; } catch { return { getItem: () => null, setItem() {}, removeItem() {} }; }
+  // The stand-in throws too, which makes the leaderboard keep its entries in memory.
+  const blocked = () => { throw new Error('storage is blocked'); };
+  try { return window.localStorage; } catch { return { getItem: blocked, setItem: blocked, removeItem: blocked }; }
 }
 
 /** Marks the entries that arrived since the last render, then draws the page. */
@@ -87,7 +89,7 @@ function drawMap(best) {
     return;
   }
   canvas.hidden = !Array.isArray(best.shots);
-  caption.textContent = `Best entry — ${best.tag} · ${best.score} points`;
+  caption.textContent = `Best today: ${best.tag}, ${best.score} points`;
   if (canvas.hidden) return;
   drawShotMap(canvas, best.shots);
 }

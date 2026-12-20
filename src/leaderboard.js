@@ -3,10 +3,8 @@
 
 /** Tags that always become `AAA`: common offensive words and their digit look-alikes. */
 export const BLOCKED_TAGS = new Set([
-  'ASS', 'SEX', 'CUM',
-  'A55', '455', '4SS', 'AS5', 'A5S',
-  '5EX', 'S3X', 'SE5', '5E5', 'SX5',
-  'C0M', 'FUK',
+  'ASS', 'A55', 'A5S', 'AS5', 'SEX', '5EX', 'S3X', 'CUM', 'FUK', 'FUC', 'FUX', 'FCK', 'FAG', 'F4G',
+  'KKK', 'NIG', 'N1G', 'TIT', 'T1T', 'COK', 'C0K', 'DIK', 'D1K', 'CNT', 'HOE', 'SUK', '5UK',
 ]);
 
 const two = (n) => String(n).padStart(2, '0');

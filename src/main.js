@@ -26,7 +26,9 @@ let resultSince = 0;
 
 function safeStorage() {
   // Reading localStorage can itself throw when storage is blocked.
-  try { return window.localStorage; } catch { return { getItem: () => null, setItem() {}, removeItem() {} }; }
+  // The stand-in throws too, which makes the leaderboard keep its entries in memory.
+  const blocked = () => { throw new Error('storage is blocked'); };
+  try { return window.localStorage; } catch { return { getItem: blocked, setItem: blocked, removeItem: blocked }; }
 }
 
 const newGame = () => createGame({
@@ -43,6 +45,10 @@ function attract() {
   show('attract');
   game = newGame();
   pilot = createAutopilot(Math.random, 70);
+  drawBest();
+}
+
+function drawBest() {
   const [best] = board.top();
   $('best').textContent = best ? `Today's best: ${best.tag} ${best.score}` : 'No score yet today. Be the first.';
 }
@@ -216,6 +222,8 @@ window.addEventListener('resize', () => {
 if ('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+channel?.addEventListener('message', () => { if (screen === 'attract') drawBest(); });
 
 buildLetters();
 attract();

@@ -131,11 +131,11 @@ test('rankFor covers every rank boundary', () => {
 });
 
 test('readout covers all four branches', () => {
-  assert.match(readout({ avgLeadMs: null }), /no shots/i);
-  assert.match(readout({ avgLeadMs: 60 }), /ahead by 60 ms/);
-  assert.match(readout({ avgLeadMs: 150 }), /ahead by 150 ms/);
-  assert.match(readout({ avgLeadMs: -60 }), /behind by 60 ms/);
-  assert.match(readout({ avgLeadMs: -250 }), /behind by 250 ms/);
+  assert.match(readout({ avgLeadMs: null }), /no taps/i);
+  assert.match(readout({ avgLeadMs: 60 }), /60 ms ahead/);
+  assert.match(readout({ avgLeadMs: 150 }), /150 ms ahead/);
+  assert.match(readout({ avgLeadMs: -60 }), /60 ms behind/);
+  assert.match(readout({ avgLeadMs: -250 }), /250 ms behind/);
   assert.match(readout({ avgLeadMs: 0 }), /in sync/i);
   assert.match(readout({ avgLeadMs: 59 }), /in sync/i);
   assert.match(readout({ avgLeadMs: -59 }), /in sync/i);

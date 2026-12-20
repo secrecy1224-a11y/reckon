@@ -115,8 +115,8 @@ export function rankFor(total) {
  */
 export function readout(summary) {
   const ms = summary.avgLeadMs;
-  if (ms === null) return 'You took no shots.';
-  if (ms >= 60) return `You tapped ahead by ${ms} ms.`;
-  if (ms <= -60) return `You tapped behind by ${-ms} ms.`;
-  return 'You were in sync with the planes.';
+  if (ms === null) return 'No taps this time. The planes got away.';
+  if (ms >= 60) return `You aim ${ms} ms ahead of the plane. Hold back a little.`;
+  if (ms <= -60) return `You aim ${-ms} ms behind the plane. Push further ahead.`;
+  return 'You move in sync with planes you cannot see.';
 }
