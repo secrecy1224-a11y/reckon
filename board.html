@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RECKON — today's board</title>
+  <meta name="description" content="The booth's second monitor: today's top ten at a glance, from several metres away.">
+  <meta name="theme-color" content="#5fb0c9">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <style>
+    @font-face {
+      font-family: 'Big Shoulders';
+      src: url('assets/fonts/BigShoulders.ttf') format('truetype');
+      font-weight: 100 900;
+      font-display: block;
+    }
+    :root { --ink: #16233f; --red: #e4442b; --cream: #fff6e6; --sand: #efd9c6; --gold: #ffd77a; }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { height: 100%; }
+    body {
+      display: grid; grid-template-rows: auto 1fr auto; gap: clamp(10px, 2vmin, 26px);
+      padding: clamp(14px, 2.4vmin, 40px);
+      font-family: 'Big Shoulders', sans-serif; font-weight: 700; color: var(--ink); background: #5fb0c9;
+      overflow: hidden;
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 3vmin; }
+    .title {
+      font-size: min(15vmin, 140px); font-weight: 900; line-height: .82; color: var(--cream); letter-spacing: -.01em;
+      -webkit-text-stroke: .08em var(--ink); paint-order: stroke fill;
+    }
+    .date {
+      font-size: clamp(24px, 4vmin, 50px); font-weight: 800; line-height: 1; text-align: right; color: var(--cream);
+      -webkit-text-stroke: .16em var(--ink); paint-order: stroke fill; font-variant-numeric: tabular-nums;
+    }
+    .stage { min-height: 0; display: grid; grid-template: 1fr / 1fr; }
+    .stage > * { grid-area: 1 / 1; min-height: 0; }
+    #empty { place-self: center; text-align: center; }
+    #empty[hidden] { display: none; }
+    .empty .big {
+      font-size: clamp(40px, 8vmin, 96px); font-weight: 900; line-height: .95; color: var(--cream);
+      -webkit-text-stroke: .08em var(--ink); paint-order: stroke fill;
+    }
+    .empty .small {
+      margin-top: .55em; font-size: clamp(20px, 3.4vmin, 40px); font-weight: 700; color: var(--cream);
+      -webkit-text-stroke: .16em var(--ink); paint-order: stroke fill; text-wrap: balance;
+    }
+    #live {
+      min-height: 0; display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(12px, 2.4vmin, 36px);
+      padding: clamp(12px, 2.4vmin, 34px); background: var(--cream); box-shadow: 0 12px 0 rgba(22, 35, 63, .35);
+    }
+    #live[hidden] { display: none; }
+    .top {
+      list-style: none; padding: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .top li {
+      display: grid; grid-template-columns: 1.5em 1.1fr 1fr auto; align-items: baseline; gap: .55em;
+      padding: .22em .5em; border-top: 2px solid var(--sand);
+      font-size: clamp(20px, 3vmin, 34px); line-height: 1.1;
+    }
+    .top li:first-child { border-top: 0; }
+    .top .rank { font-weight: 800; color: #5b5f70; }
+    .top .tag { font-weight: 900; letter-spacing: .04em; }
+    .top .score { font-weight: 900; text-align: right; }
+    .top .name { font-size: .78em; font-weight: 600; color: #5b5f70; text-align: right; }
+    .top li.best {
+      margin: .18em 0 .3em; padding: .3em .5em .34em; background: var(--ink); color: var(--cream); border-color: var(--ink);
+      font-size: clamp(34px, 5.2vmin, 62px);
+    }
+    .top li.best .rank, .top li.best .name { color: rgba(255, 246, 230, .72); }
+    .top li.best .score { color: var(--gold); }
+    .top li.new { background: var(--gold); color: var(--ink); animation: flash 1.2s ease-in-out 3; }
+    .top li.new .rank, .top li.new .name { color: #5b5f70; }
+    @keyframes flash { 50% { background: var(--red); color: #fff; } }
+    .map { display: grid; grid-template-rows: 1fr auto auto; gap: .45em; min-width: 0; min-height: 0; }
+    .map canvas { display: block; width: 100%; height: 100%; min-height: 0; }
+    .map figcaption { text-align: center; font-size: clamp(18px, 2.8vmin, 32px); font-weight: 800; line-height: 1.1; }
+    .axis { display: flex; justify-content: space-between; font-size: clamp(13px, 1.9vmin, 20px); font-weight: 600; color: #5b5f70; }
+    .foot { display: flex; align-items: center; justify-content: flex-end; gap: 1.2vmin; }
+    .hint {
+      font-size: clamp(14px, 2vmin, 24px); font-weight: 700; color: var(--cream);
+      -webkit-text-stroke: .18em var(--ink); paint-order: stroke fill;
+    }
+    .clear {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center;
+      padding: .45em 1.1em .5em; border: 0; background: var(--ink); color: var(--cream); cursor: pointer;
+      font: inherit; font-size: clamp(16px, 2.2vmin, 26px); font-weight: 800; line-height: 1;
+      -webkit-touch-callout: none; touch-action: manipulation;
+    }
+    .clear i { position: absolute; inset: 0; background: var(--red); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+    .clear span { position: relative; }
+    .clear:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+    @media (max-width: 760px), (orientation: portrait), (max-height: 600px) {
+      body { overflow: auto; grid-template-rows: auto auto auto; }
+      .head { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .title { font-size: min(17vw, 92px); }
+      .date { text-align: left; }
+      #live { grid-template-columns: 1fr; }
+      .map canvas { height: clamp(180px, 46vw, 320px); }
+      .top li { font-size: clamp(18px, 5vw, 26px); }
+      .top li.best { font-size: clamp(30px, 9vw, 44px); }
+    }
+    @media (prefers-reduced-motion: reduce) { .top li.new { animation: none; } }
+  </style>
+</head>
+<body>
+  <header class="head">
+    <h1 class="title">RECKON</h1>
+    <p id="date" class="date"></p>
+  </header>
+
+  <main class="stage">
+    <section id="empty" class="empty" hidden>
+      <p class="big">No scores yet today.</p>
+      <p class="small">The board is open. Be the first name on it.</p>
+    </section>
+    <div id="live" hidden>
+      <ol id="top" class="top" aria-label="Top ten of today"></ol>
+      <figure class="map">
+        <canvas id="map" role="img" aria-label="Shot map of the best entry"></canvas>
+        <figcaption id="map-caption"></figcaption>
+        <div class="axis" aria-hidden="true"><span>behind</span><span>your taps</span><span>ahead</span></div>
+      </figure>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p class="hint" aria-hidden="true">hold to clear</p>
+    <button id="clear" class="clear" type="button" title="Hold for two seconds to clear today's board">
+      <i id="clear-fill" aria-hidden="true"></i>
+      <span>Clear today</span>
+    </button>
+  </footer>
+
+  <script type="module" src="src/board.js"></script>
+</body>
+</html>
