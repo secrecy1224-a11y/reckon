@@ -101,6 +101,7 @@ body:not([data-screen='play']) .hud { display: none; }
 
 @media (max-width: 760px), (orientation: portrait) {
   .result { place-items: start center; }
+  body[data-screen='result'] .mute { display: none; }
   .card { grid-template: 'sum' 'side' 'actions' 'map' / 1fr; margin: auto 0; max-width: 640px; }
   .total { font-size: clamp(80px, 24vw, 150px); }
   .map canvas { height: clamp(110px, 34vw, 240px); }

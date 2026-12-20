@@ -11,8 +11,9 @@ const CREAM = '#fff6e6';
 // The sky moves from dawn to night over the ten rounds.
 const SKY = [
   { at: 0, top: '#5fb0c9', mid: '#f6dfc4', low: '#ffb98a', sun: '#fff2c4', hills: ['#e79a73', '#c46a5c', '#7d3f56'] },
-  { at: 0.4, top: '#3f9fd0', mid: '#8fd0e0', low: '#d8f0dc', sun: '#fffbe2', hills: ['#79b79c', '#448f85', '#22616c'] },
-  { at: 0.75, top: '#d5584a', mid: '#f08a5d', low: '#ffcf7d', sun: '#ffe9a8', hills: ['#b64a55', '#7c3358', '#432250'] },
+  { at: 0.45, top: '#3f9fd0', mid: '#8fd0e0', low: '#d8f0dc', sun: '#fffbe2', hills: ['#79b79c', '#448f85', '#22616c'] },
+  { at: 0.55, top: '#e59a4e', mid: '#f7c877', low: '#ffe6ad', sun: '#fff3c8', hills: ['#d98a4c', '#a85f45', '#66384a'] },
+  { at: 0.67, top: '#d5584a', mid: '#f08a5d', low: '#ffcf7d', sun: '#ffe9a8', hills: ['#b64a55', '#7c3358', '#432250'] },
   { at: 1, top: '#1d2a5c', mid: '#4b4487', low: '#a565a0', sun: '#fdf3d8', hills: ['#4a3f7d', '#2f2b62', '#1a1b45'] },
 ];
 
