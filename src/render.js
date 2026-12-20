@@ -36,7 +36,7 @@ const pop = (v) => { const k = clamp01(v); return 1 + 1.6 * (1 - k) ** 2 * Math.
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
-  let view = { scale: 1, ox: 0, oy: 0, width: 0, height: 0 };
+  let view = { scale: 1, ox: 0, oy: 0, width: 0, height: 0, dpr: 1 };
   let day = 0;
 
   /** Fits the world into the window; the sky and hills bleed past it. */
@@ -237,8 +237,9 @@ export function createRenderer(canvas) {
   }
 
   /** Draws one frame. `hints` turns on the short teaching labels;
-   * `labelTop` keeps the multipliers below anything the page shows at the top. */
-  function draw(game, dt, { hints = true, hud = true, labelTop = 64 } = {}) {
+   * `labelTop` keeps the multipliers below anything the page shows at the top;
+   * `aim` is the keyboard player's reticle. */
+  function draw(game, dt, { hints = true, hud = true, labelTop = 64, aim = null } = {}) {
     resize(game.world);
     const target = game.round.index / (ROUNDS - 1);
     day += (target - day) * Math.min(1, dt * (Math.abs(target - day) > 0.5 ? 6 : 2.5));
@@ -275,6 +276,7 @@ export function createRenderer(canvas) {
       }
     }
     for (const plane of planes) if (plane.status === 'shot') drawShot(game, plane);
+    if (aim) drawReticle(aim, 40, RED, 8);
     if (hud) drawHud(game);
   }
 

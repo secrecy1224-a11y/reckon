@@ -4,7 +4,7 @@
 
 **Play: https://secrecy1224-a11y.github.io/reckon/** · Second-screen leaderboard: [`/board.html`](https://secrecy1224-a11y.github.io/reckon/board.html)
 
-![Two planes found, one still hidden](docs/play.jpg)
+![Round 10: three planes came out of their clouds, each with the tap that guessed where it was](docs/play.jpg)
 
 Made for Category 3 (Event Mini Game) of the Cloud9 x JetBrains: Sky's The Limit Hackathon 2026. This is an independent entry, not an official product of the organisers.
 
@@ -12,7 +12,7 @@ Made for Category 3 (Event Mini Game) of the Cloud9 x JetBrains: Sky's The Limit
 
 Most booth games test how fast you react to something that appears. RECKON tests the opposite: what you still know about something that has disappeared. Competitive players do this all match long, when an opponent walks behind a wall and they keep the crosshair moving with them.
 
-- **One input.** Mouse or finger, one tap per plane.
+- **One input.** Mouse or finger, one tap per plane. Arrow keys and Space work too.
 - **One tension.** The multiplier climbs from ×1 to ×3 while the plane stays hidden, and your guess gets worse at the same time. Wait too long and the plane is gone.
 - **No tutorial.** The first cloud shows a faint outline to tap. The second outline fades. After that you are on your own.
 - **45 to 55 seconds.** Ten rounds: straight lines, dives, arcs, waves, a plane that speeds up, then two and three at once, from dawn to night.

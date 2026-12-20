@@ -1,6 +1,7 @@
 // Network first, cache as the fallback: updates arrive when there is Wi-Fi, and the booth
-// keeps working when there is none.
+// keeps working when there is none or when it stalls.
 const CACHE = 'reckon-v1';
+const PATIENCE_MS = 1500;
 const FILES = [
   './', 'index.html', 'board.html', 'style.css', 'manifest.webmanifest',
   'src/main.js', 'src/audio.js', 'src/autopilot.js', 'src/board.js', 'src/flight.js', 'src/game.js',
@@ -21,11 +22,16 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(fetch(request).then((response) => {
+  const cached = () => caches.match(request, { ignoreSearch: true });
+  const network = fetch(request).then((response) => {
     if (response.ok) {
       const copy = response.clone();
       caches.open(CACHE).then((cache) => cache.put(request, copy));
     }
     return response;
-  }).catch(() => caches.match(request, { ignoreSearch: true })));
+  });
+  const patience = new Promise((resolve) => { setTimeout(resolve, PATIENCE_MS); }).then(cached);
+  event.respondWith(Promise.race([network, patience])
+    .then((response) => response ?? network)
+    .catch(async () => (await cached()) ?? Response.error()));
 });

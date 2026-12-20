@@ -85,6 +85,7 @@ button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
   width: 100%; min-height: 60px; padding: .25em .6em .3em; background: var(--ink); color: var(--cream);
   font-size: clamp(26px, 4vmin, 40px); font-weight: 800; line-height: 1;
 }
+.main:disabled { opacity: .35; }
 .main:active { transform: translateY(2px); }
 #again { background: var(--red); color: #fff; }
 .top { list-style: none; padding: 0; font-size: clamp(20px, 3vmin, 30px); line-height: 1; font-variant-numeric: tabular-nums; }
