@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RECKON</title>
+  <meta name="description" content="A 60-second booth game. The plane flies into a cloud. Tap where it is now.">
+  <meta name="theme-color" content="#5fb0c9">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="attract">
+  <canvas id="sky" aria-label="Game area"></canvas>
+
+  <div class="hud" aria-live="off"><span id="score">0</span></div>
+  <p id="toast" role="status"></p>
+
+  <button id="start" class="attract">
+    <span class="title">RECKON</span>
+    <span class="rule">The plane hides. <b>Tap where it is now.</b></span>
+    <span class="go">TAP TO PLAY</span>
+    <span id="best" class="best"></span>
+  </button>
+
+  <main class="result" aria-label="Result">
+    <section class="card">
+      <div class="sum">
+        <p id="rank" class="rank"></p>
+        <p id="total" class="total"></p>
+        <p id="readout" class="readout"></p>
+        <p id="facts" class="facts"></p>
+      </div>
+      <figure class="map">
+        <canvas id="map"></canvas>
+        <figcaption><span>behind</span><span>your taps</span><span>ahead</span></figcaption>
+      </figure>
+      <div class="side">
+        <form id="sign">
+          <p id="place" class="place"></p>
+          <div id="letters" class="letters"></div>
+          <button class="main" type="submit">SAVE SCORE</button>
+        </form>
+        <ol id="top" class="top"></ol>
+      </div>
+      <div class="actions"><button id="again" class="main">PLAY AGAIN</button></div>
+      <div class="idle" aria-hidden="true"><i id="idle"></i></div>
+    </section>
+  </main>
+
+  <button id="mute" class="mute" aria-label="Sound" aria-pressed="false"></button>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

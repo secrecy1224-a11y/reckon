@@ -1,0 +1,13 @@
+{
+  "name": "reckon",
+  "version": "1.0.0",
+  "description": "A booth mini game about aiming at what you can no longer see.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
