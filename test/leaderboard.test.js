@@ -157,3 +157,27 @@ test('boards roll over at the day change and clearToday leaves other days alone'
   ref.set(day1);
   assert.deepEqual(board.top().map((e) => e.score), [100], 'yesterday survives');
 });
+
+test('two boards sharing one storage see each other\'s adds and clears', () => {
+  const storage = fakeStorage();
+  const now = clock(day1).now;
+  const a = createLeaderboard({ storage, now });
+  const b = createLeaderboard({ storage, now });
+  a.add({ tag: 'aaa', score: 100 });
+  assert.deepEqual(b.top().map((e) => e.score), [100], 'an add in one board is seen by the other');
+  b.add({ tag: 'bbb', score: 200 });
+  assert.deepEqual(a.top().map((e) => e.score), [200, 100], 'an add in the other is seen by the first');
+  a.clearToday();
+  assert.deepEqual(b.top(), [], 'a clear in one board is seen by the other');
+  assert.deepEqual(a.top(), [], 'and nothing comes back after a clear');
+});
+
+test('at most limit entries are stored, so a long booth day stays small', () => {
+  const storage = fakeStorage();
+  const board = createLeaderboard({ storage, now: clock(day1).now, limit: 3 });
+  for (let score = 0; score < 30; score += 1) board.add({ tag: `t${score}`, score });
+  const stored = JSON.parse(storage.getItem(key1));
+  assert.ok(stored.length <= 3, 'storage never grows past the limit');
+  assert.deepEqual(stored.map((e) => e.score), [29, 28, 27]);
+  assert.deepEqual(board.top().map((e) => e.score), [29, 28, 27]);
+});

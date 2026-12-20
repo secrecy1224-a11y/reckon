@@ -27,27 +27,26 @@ function safeStorage() {
 function refresh() {
   const now = Date.now();
   const rows = board.top();
-  const fresh = new Set();
-  for (const entry of rows) {
-    if (!seen.has(entry.at)) {
-      seen.add(entry.at);
-      fresh.add(entry.at);
+  if (!booted) {
+    // First paint: everything is already known, so only the newest entry gets the welcome.
+    for (const entry of rows) seen.add(entry.at);
+    if (rows.length > 0) freshUntil.set(rows.reduce((a, b) => (b.at > a.at ? b : a)).at, now + FRESH_MS);
+    booted = true;
+  } else {
+    for (const entry of rows) {
+      if (!seen.has(entry.at)) {
+        seen.add(entry.at);
+        freshUntil.set(entry.at, now + FRESH_MS);
+      }
     }
   }
-  if (!booted) {
-    // First paint: welcome only the newest entry, not the whole board.
-    fresh.clear();
-    if (rows.length > 0) fresh.add(rows.reduce((a, b) => (b.at > a.at ? b : a)).at);
-    booted = true;
-  }
-  for (const at of fresh) freshUntil.set(at, now + FRESH_MS);
   render(now);
 }
 
 /** Draws the date, the top ten, the shot map and the empty state. */
 function render(now = Date.now()) {
   const rows = board.top();
-  $('date').textContent = new Date().toLocaleDateString(undefined, {
+  $('date').textContent = new Date().toLocaleDateString('en-US', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   });
   $('empty').hidden = rows.length > 0;

@@ -1,8 +1,13 @@
 // Local-only scoreboard. Storage and the clock are injected, so the board works in
 // private mode, under quota errors, and inside tests.
 
-/** Tags that always become `AAA`. */
-export const BLOCKED_TAGS = new Set(['ASS', 'SEX']);
+/** Tags that always become `AAA`: common offensive words and their digit look-alikes. */
+export const BLOCKED_TAGS = new Set([
+  'ASS', 'SEX', 'CUM',
+  'A55', '455', '4SS', 'AS5', 'A5S',
+  '5EX', 'S3X', 'SE5', '5E5', 'SX5',
+  'C0M', 'FUK',
+]);
 
 const two = (n) => String(n).padStart(2, '0');
 
@@ -31,22 +36,25 @@ export function cleanTag(raw) {
  *   clearToday: () => void }}
  */
 export function createLeaderboard({ storage, now, limit = 10 }) {
-  // Latest known full list for the day it belongs to; only used when storage cannot be
-  // trusted, but it is kept up to date either way.
+  // Storage is the source of truth until a read or write throws; the in-memory copy is
+  // only the fallback for when it does. Both are kept for the day they belong to.
   let memory = null;
+  let storageOk = true;
 
   const key = () => {
     const d = now();
     return `reckon:board:${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   };
 
-  // Corrupt or foreign data counts as an empty board and never throws.
-  const fromStorage = (k) => {
+  // Reads the day's board. Corrupt or foreign data counts as empty; a throwing read
+  // returns null so base() can fall back to the in-memory copy.
+  const readStorage = (k) => {
     let raw;
     try {
       raw = storage.getItem(k);
     } catch {
-      return [];
+      storageOk = false;
+      return null;
     }
     if (raw === null || raw === undefined) return [];
     let parsed;
@@ -59,7 +67,14 @@ export function createLeaderboard({ storage, now, limit = 10 }) {
     return parsed.filter((e) => e !== null && typeof e === 'object' && typeof e.score === 'number');
   };
 
-  const base = () => (memory !== null && memory.day === key() ? memory.entries : fromStorage(key()));
+  const base = () => {
+    const day = key();
+    if (storageOk) {
+      const stored = readStorage(day);
+      if (stored !== null) return stored;
+    }
+    return memory !== null && memory.day === day ? memory.entries : [];
+  };
 
   const rankOf = (entries, score) => {
     let rank = 1;
@@ -83,13 +98,14 @@ export function createLeaderboard({ storage, now, limit = 10 }) {
       const entry = { tag: cleanTag(tag), score, at: now().toISOString(), summary, shots };
       const current = base();
       const rank = rankOf(current, score);
-      const entries = [...current, entry];
-      entries.sort((a, b) => b.score - a.score);
+      // Only the best `limit` entries are kept, so a long booth day stays small.
+      const entries = [...current, entry].sort((a, b) => b.score - a.score).slice(0, limit);
       memory = { day, entries };
       try {
         storage.setItem(key(), JSON.stringify(entries));
       } catch {
         // Private mode or quota: the in-memory copy keeps the board working.
+        storageOk = false;
       }
       return { rank: rank <= limit ? rank : null, entry };
     },
@@ -114,6 +130,7 @@ export function createLeaderboard({ storage, now, limit = 10 }) {
         storage.removeItem(key());
       } catch {
         // Storage refuses to remove; forget the in-memory copy instead.
+        storageOk = false;
       }
       memory = null;
     },
